@@ -163,6 +163,34 @@ data.name; // "2019 Ford Focus"
 // also: year, make, model, trim, fuel, color, style, engine, driveType, transmission
 ```
 
+Or by VIN:
+
+```typescript
+const { data } = await spinwheel.vehicles.parseVin({ vin: "ABC18218NAB" });
+
+data.trimDescription;  // "SE 4dr Sedan"
+data.msrp;             // 25380
+data.engineDriveTrain; // { engineType: "Gas", driveTrain: "FWD", transmission: "Automatic" }
+// also: vin, year, make, model, trim, bodyType, domesticOrImport
+```
+
+Without a plate or VIN, build a year → make → model → trim picker:
+
+```typescript
+const { data: years } = await spinwheel.vehicles.getYears(); // ["2027", "2026", ...]
+const year = Number(years[0]); // the remaining calls take `year` as a number
+
+const { data: makes } = await spinwheel.vehicles.getMakes({ year }); // ["Acura", "Audi", ...]
+const { data: models } = await spinwheel.vehicles.getModels({ year, make: "Toyota" }); // ["Camry", ...]
+const { data: trims } = await spinwheel.vehicles.getTrims({ year, make: "Toyota", model: "Camry" });
+
+// Each trim is a single-entry `{ [trimId]: trimName }` object
+for (const [trimId, trimName] of trims.flatMap(Object.entries)) {
+  trimId;   // "1234567"
+  trimName; // "SE 4dr Sedan"
+}
+```
+
 ## Configuration
 
 ```typescript
@@ -191,7 +219,7 @@ await spinwheel.userManagement.get({ userId }, { retry: { limit: 5 } });
 await spinwheel.userManagement.get({ userId }, { retry: 0 });
 ```
 
-> **Note:** ky only retries idempotent methods (GET/PUT/HEAD/DELETE/OPTIONS/TRACE) by default. Retry applies out of the box to the GETs (`userManagement.get`, `vehicles.parseLicensePlate`). The POST-based methods (`connect.*`, `debtProfile.fetch`) will not retry unless you opt in with `retry: { methods: ["post"] }` — weigh the double-submit risk before doing so.
+> **Note:** ky only retries idempotent methods (GET/PUT/HEAD/DELETE/OPTIONS/TRACE) by default. Retry applies out of the box to the GETs (`userManagement.get`, `vehicles.*`). The POST-based methods (`connect.*`, `debtProfile.fetch`) will not retry unless you opt in with `retry: { methods: ["post"] }` — weigh the double-submit risk before doing so.
 
 ## Response Shape
 

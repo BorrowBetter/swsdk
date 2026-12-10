@@ -913,3 +913,53 @@ export interface LicensePlateLookup {
 }
 
 export type ParseLicensePlateResponse = SpinwheelResponse<LicensePlateLookup>;
+
+export interface ParseVinInput {
+	/** 11–17 characters */
+	vin: string;
+}
+
+/** Free text — Spinwheel defines no enums and casing varies. */
+export interface VinLookupEngineDriveTrain {
+	engineType: string;
+	driveTrain: string;
+	transmission: string;
+}
+
+export interface VinLookup {
+	vin: string;
+	year: string;
+	make: string;
+	model: string;
+	trim: string;
+	/** e.g. "SE 4dr Sedan" */
+	trimDescription: string;
+	bodyType: string;
+	msrp: number;
+	/** e.g. "Import" */
+	domesticOrImport: string;
+	engineDriveTrain: VinLookupEngineDriveTrain;
+}
+
+export type ParseVinResponse = SpinwheelResponse<VinLookup>;
+
+export interface GetMakesInput {
+	/** One of the years from `getYears()` */
+	year: number;
+}
+
+export interface GetModelsInput extends GetMakesInput {
+	make: string;
+}
+
+export interface GetTrimsInput extends GetModelsInput {
+	model: string;
+}
+
+/** A single entry mapping trim ID to trim name, e.g. `{ "1234567": "SE 4dr Sedan" }`. */
+export type VehicleTrim = Record<`${number}`, string>;
+
+export type GetYearsResponse = SpinwheelResponse<string[]>;
+export type GetMakesResponse = SpinwheelResponse<string[]>;
+export type GetModelsResponse = SpinwheelResponse<string[]>;
+export type GetTrimsResponse = SpinwheelResponse<VehicleTrim[]>;

@@ -944,7 +944,7 @@ export interface VinLookup {
 export type ParseVinResponse = SpinwheelResponse<VinLookup>;
 
 export interface GetMakesInput {
-	/** One of the years from `getYears()` */
+	/** A year from `getYears()`, converted to a number */
 	year: number;
 }
 
